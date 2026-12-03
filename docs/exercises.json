@@ -383,32 +383,6 @@
    ]
   },
   {
-   "name": "Rotator Cuff",
-   "category": "Gym",
-   "exercises": [
-    {
-     "n": "Cable 90/90 External Rotation",
-     "g2": "Rotator Cuff",
-     "pt": "Rotação Externa 90/90 na Polia"
-    },
-    {
-     "n": "Cable 90/90 Internal Rotation",
-     "g2": "Rotator Cuff",
-     "pt": "Rotação Interna 90/90 na Polia"
-    },
-    {
-     "n": "Cable External Rotation",
-     "g2": "Rotator Cuff",
-     "pt": "Rotação Externa na Polia"
-    },
-    {
-     "n": "Cable Internal Rotation",
-     "g2": "Rotator Cuff",
-     "pt": "Rotação Interna na Polia"
-    }
-   ]
-  },
-  {
    "name": "Shoulder",
    "category": "Gym",
    "exercises": [
@@ -577,6 +551,26 @@
      "n": "Wall Slide",
      "g2": "Shoulder Mobility",
      "pt": "Deslizamento na Parede"
+    },
+    {
+     "n": "Cable 90/90 External Rotation",
+     "g2": "Shoulder Strengthening",
+     "pt": "Rotação Externa 90/90 na Polia"
+    },
+    {
+     "n": "Cable 90/90 Internal Rotation",
+     "g2": "Shoulder Strengthening",
+     "pt": "Rotação Interna 90/90 na Polia"
+    },
+    {
+     "n": "Cable External Rotation",
+     "g2": "Shoulder Strengthening",
+     "pt": "Rotação Externa na Polia"
+    },
+    {
+     "n": "Cable Internal Rotation",
+     "g2": "Shoulder Strengthening",
+     "pt": "Rotação Interna na Polia"
     },
     {
      "n": "Dumbbell Front Raise",
