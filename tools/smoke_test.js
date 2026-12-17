@@ -325,6 +325,15 @@ Promise.resolve()
     check('chip visivel', el('last-chip').hidden === false);
     check('chip mostra o ultimo', el('last-chip').textContent.indexOf('2x10 @ 25kg') !== -1,
       el('last-chip').textContent);
+    check('so um registro -> segundo chip oculto', el('prev-chip').hidden === true);
+    var rd = vm.runInContext('(function () { var bak = entries; entries = [' +
+      '{id:"a",exercise:"X",sets:"3",reps:"8",weight:"20kg"},' +
+      '{id:"b",exercise:"X",sets:"3",reps:"10",weight:"20kg"},' +
+      '{id:"c",exercise:"Y",sets:"1",reps:"1"},' +
+      '{id:"d",exercise:"X",sets:"3",reps:"10",weight:"20KG "},' +
+      '{id:"e",exercise:"X",sets:"3",reps:"10",weight:"20kg"}];' +
+      'var r = recentDistinctFor("X").map(function (e) { return e.id; }).join(); entries = bak; return r; })()', sandbox);
+    check('dois chips pulam repeticoes iguais', rd === 'e,a', rd);
     check('sets de hoje vazio', el('f-sets').value === '', el('f-sets').value);
     check('reps de hoje vazio', el('f-reps').value === '', el('f-reps').value);
     check('weight de hoje vazio', el('f-weight').value === '', el('f-weight').value);

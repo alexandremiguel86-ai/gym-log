@@ -81,6 +81,7 @@ var STRINGS = {
     nothingFound: 'Nothing found.',
     newExercise: 'New exercise',
     last: 'Last: {s}',
+    before: 'Before: {s}',
     tapReuse: '{d} - tap to reuse',
     dragHint: 'Drag to reorder',
     needName: 'Enter the exercise name',
@@ -181,6 +182,7 @@ var STRINGS = {
     nothingFound: 'Nada encontrado.',
     newExercise: 'Novo exercício',
     last: 'Último: {s}',
+    before: 'Anterior: {s}',
     tapReuse: '{d} - toque para reusar',
     dragHint: 'Arraste para mudar a ordem',
     needName: 'Informe o nome do exercício',
@@ -496,6 +498,28 @@ function lastEntryFor(name, excludeId) {
     if (e.exercise === name && e.id !== excludeId) return e;
   }
   return null;
+}
+
+/** Chave do que o chip mostra: dois registros com a mesma chave sao "o mesmo treino". */
+function entryKey(e) {
+  return [e.sets, e.reps, e.weight, e.rpe].map(function (v) {
+    return String(v || '').trim().toLowerCase().replace(/\s+/g, ' ');
+  }).join('|');
+}
+
+/**
+ * Ate dois registros anteriores distintos: o mais recente e o mais recente
+ * que difere dele (pulando repeticoes iguais). So um se nunca variou.
+ */
+function recentDistinctFor(name, excludeId) {
+  var out = [];
+  for (var i = entries.length - 1; i >= 0 && out.length < 2; i--) {
+    var e = entries[i];
+    if (e.exercise !== name || e.id === excludeId) continue;
+    if (out.length && entryKey(e) === entryKey(out[0])) continue;
+    out.push(e);
+  }
+  return out;
 }
 
 // ---------------------------------------------------------------- sync
@@ -1293,17 +1317,17 @@ function openForm(entry) {
     $('f-rpe').value = entry.rpe || '';
     $('f-notes').value = entry.notes || '';
     $('last-chip').hidden = true;
+    $('prev-chip').hidden = true;
   } else {
     // Campos de hoje comecam vazios: valor ja escrito pareceria ja registrado.
     // O ultimo treino aparece so como referencia, no chip; tocar nele copia.
-    var last = draft.exercise ? lastEntryFor(draft.exercise) : null;
+    var recent = draft.exercise ? recentDistinctFor(draft.exercise) : [];
     $('f-sets').value = '';
     $('f-reps').value = '';
     $('f-weight').value = '';
     $('f-rpe').value = '';
     $('f-notes').value = '';
-    $('last-chip').hidden = !last;
-    if (last) lastChipText(last);
+    renderChips(recent);
   }
   markReused(false);
 
@@ -1382,13 +1406,19 @@ function formLabels(sel) {
     : '';
 }
 
-function lastChipText(last) {
-  var chip = $('last-chip');
+function renderChips(recent) {
+  chipText($('last-chip'), recent[0], 'last');
+  chipText($('prev-chip'), recent[1], 'before');
+}
+
+function chipText(chip, entry, key) {
+  chip.hidden = !entry;
   chip.innerHTML = '';
+  if (!entry) return;
   var line = document.createElement('span');
-  line.textContent = t('last', { s: summarize(last) });
+  line.textContent = t(key, { s: summarize(entry) });
   var sub = document.createElement('small');
-  sub.textContent = t('tapReuse', { d: shortDate(last.date) });
+  sub.textContent = t('tapReuse', { d: shortDate(entry.date) });
   chip.appendChild(line);
   chip.appendChild(sub);
 }
@@ -1517,8 +1547,7 @@ function setLanguage(lang) {
   if (id === 'screen-ex-history') renderExerciseHistory();
   if (id === 'screen-form') {
     formLabels({ group1: $('f-group').value, group2: $('f-group2').value, group0: $('f-group0').value });
-    var last = !editing && draft.exercise ? lastEntryFor(draft.exercise) : null;
-    if (last) lastChipText(last);
+    if (!editing && draft.exercise) renderChips(recentDistinctFor(draft.exercise));
   }
   if (id === 'screen-settings') {
     $('queue-info').textContent = t('queueInfo', { p: pending().length, t: entries.length });
@@ -1639,8 +1668,8 @@ $('f-notes').addEventListener('keydown', function (ev) {
   if (ev.key === 'Enter') { ev.preventDefault(); ev.target.blur(); }
 });
 
-$('last-chip').addEventListener('click', function () {
-  var last = lastEntryFor(draft.exercise);
+function reuseRecent(idx) {
+  var last = recentDistinctFor(draft.exercise)[idx];
   if (!last) return;
   $('f-sets').value = last.sets || '';
   $('f-reps').value = last.reps || '';
@@ -1650,7 +1679,9 @@ $('last-chip').addEventListener('click', function () {
   fitNotes();
   markReused(true);
   toast(t('lastValues'));
-});
+}
+$('last-chip').addEventListener('click', function () { reuseRecent(0); });
+$('prev-chip').addEventListener('click', function () { reuseRecent(1); });
 
 PREFILL_FIELDS.forEach(function (id) {
   $(id).addEventListener('focus', function () {

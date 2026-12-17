@@ -566,6 +566,9 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); ou
   background: var(--accent-soft);
   color: var(--text);
 }
+.chips { display: flex; gap: 8px; align-items: stretch; }
+.chips:not(:has(.chip:not([hidden]))) { display: none; }
+.chips .chip { flex: 1 1 0; min-width: 0; align-self: stretch; overflow-wrap: anywhere; }
 .chip small { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
 
 h2 { margin: 0; font-size: 20px; line-height: 1.25; }
