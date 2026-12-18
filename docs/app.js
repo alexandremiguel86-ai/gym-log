@@ -500,9 +500,9 @@ function lastEntryFor(name, excludeId) {
   return null;
 }
 
-/** Chave do que o chip mostra: dois registros com a mesma chave sao "o mesmo treino". */
+/** Dois registros com a mesma chave (inclui a observacao) sao "o mesmo treino". */
 function entryKey(e) {
-  return [e.sets, e.reps, e.weight, e.rpe].map(function (v) {
+  return [e.sets, e.reps, e.weight, e.rpe, e.notes].map(function (v) {
     return String(v || '').trim().toLowerCase().replace(/\s+/g, ' ');
   }).join('|');
 }
