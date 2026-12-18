@@ -82,6 +82,7 @@ var STRINGS = {
     newExercise: 'New exercise',
     last: 'Last: {s}',
     before: 'Before: {s}',
+    timesLike: '{n}x like this',
     tapReuse: '{d} - tap to reuse',
     dragHint: 'Drag to reorder',
     needName: 'Enter the exercise name',
@@ -183,6 +184,7 @@ var STRINGS = {
     newExercise: 'Novo exercício',
     last: 'Último: {s}',
     before: 'Anterior: {s}',
+    timesLike: '{n}x assim',
     tapReuse: '{d} - toque para reusar',
     dragHint: 'Arraste para mudar a ordem',
     needName: 'Informe o nome do exercício',
@@ -508,16 +510,18 @@ function entryKey(e) {
 }
 
 /**
- * Ate dois registros anteriores distintos: o mais recente e o mais recente
- * que difere dele (pulando repeticoes iguais). So um se nunca variou.
+ * Todo o historico do exercicio agrupado por variante (mesma chave), da mais
+ * recente para a mais antiga: [{entry: ultima vez assim, count: quantas vezes}].
  */
-function recentDistinctFor(name, excludeId) {
-  var out = [];
-  for (var i = entries.length - 1; i >= 0 && out.length < 2; i--) {
+function variantsFor(name, excludeId) {
+  var out = [], byKey = {};
+  for (var i = entries.length - 1; i >= 0; i--) {
     var e = entries[i];
     if (e.exercise !== name || e.id === excludeId) continue;
-    if (out.length && entryKey(e) === entryKey(out[0])) continue;
-    out.push(e);
+    var k = entryKey(e);
+    if (byKey[k]) { byKey[k].count++; continue; }
+    byKey[k] = { entry: e, count: 1 };
+    out.push(byKey[k]);
   }
   return out;
 }
@@ -1316,12 +1320,11 @@ function openForm(entry) {
     $('f-weight').value = entry.weight || '';
     $('f-rpe').value = entry.rpe || '';
     $('f-notes').value = entry.notes || '';
-    $('last-chip').hidden = true;
-    $('prev-chip').hidden = true;
+    renderChips([]);
   } else {
     // Campos de hoje comecam vazios: valor ja escrito pareceria ja registrado.
     // O ultimo treino aparece so como referencia, no chip; tocar nele copia.
-    var recent = draft.exercise ? recentDistinctFor(draft.exercise) : [];
+    var recent = draft.exercise ? variantsFor(draft.exercise) : [];
     $('f-sets').value = '';
     $('f-reps').value = '';
     $('f-weight').value = '';
@@ -1406,21 +1409,28 @@ function formLabels(sel) {
     : '';
 }
 
-function renderChips(recent) {
-  chipText($('last-chip'), recent[0], 'last');
-  chipText($('prev-chip'), recent[1], 'before');
-}
-
-function chipText(chip, entry, key) {
-  chip.hidden = !entry;
-  chip.innerHTML = '';
-  if (!entry) return;
-  var line = document.createElement('span');
-  line.textContent = t(key, { s: summarize(entry) });
-  var sub = document.createElement('small');
-  sub.textContent = t('tapReuse', { d: shortDate(entry.date) });
-  chip.appendChild(line);
-  chip.appendChild(sub);
+/** Uma caixa por variante; duas cabem na tela, as antigas ficam a direita (deslizar). */
+function renderChips(variants) {
+  var box = $('chips');
+  box.innerHTML = '';
+  box.hidden = !variants.length;
+  if (box.scrollLeft) box.scrollLeft = 0;
+  variants.forEach(function (v, idx) {
+    var chip = document.createElement('button');
+    chip.className = 'chip';
+    var line = document.createElement('span');
+    line.textContent = t(idx ? 'before' : 'last', { s: summarize(v.entry) });
+    var sub = document.createElement('small');
+    sub.textContent = t('tapReuse', { d: shortDate(v.entry.date) });
+    var count = document.createElement('small');
+    count.className = 'chip-count';
+    count.textContent = t('timesLike', { n: v.count });
+    chip.appendChild(line);
+    chip.appendChild(sub);
+    chip.appendChild(count);
+    chip.addEventListener('click', function () { reuseEntry(v.entry); });
+    box.appendChild(chip);
+  });
 }
 
 function openCustomForm() {
@@ -1547,7 +1557,7 @@ function setLanguage(lang) {
   if (id === 'screen-ex-history') renderExerciseHistory();
   if (id === 'screen-form') {
     formLabels({ group1: $('f-group').value, group2: $('f-group2').value, group0: $('f-group0').value });
-    if (!editing && draft.exercise) renderChips(recentDistinctFor(draft.exercise));
+    if (!editing && draft.exercise) renderChips(variantsFor(draft.exercise));
   }
   if (id === 'screen-settings') {
     $('queue-info').textContent = t('queueInfo', { p: pending().length, t: entries.length });
@@ -1668,9 +1678,7 @@ $('f-notes').addEventListener('keydown', function (ev) {
   if (ev.key === 'Enter') { ev.preventDefault(); ev.target.blur(); }
 });
 
-function reuseRecent(idx) {
-  var last = recentDistinctFor(draft.exercise)[idx];
-  if (!last) return;
+function reuseEntry(last) {
   $('f-sets').value = last.sets || '';
   $('f-reps').value = last.reps || '';
   $('f-weight').value = last.weight || '';
@@ -1680,8 +1688,6 @@ function reuseRecent(idx) {
   markReused(true);
   toast(t('lastValues'));
 }
-$('last-chip').addEventListener('click', function () { reuseRecent(0); });
-$('prev-chip').addEventListener('click', function () { reuseRecent(1); });
 
 PREFILL_FIELDS.forEach(function (id) {
   $(id).addEventListener('focus', function () {

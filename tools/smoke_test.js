@@ -240,7 +240,7 @@ Promise.resolve()
     check('tela de exercicios', active() === 'screen-exercise', active());
     pick('Single-Arm Dumbbell Row').click();
     check('tela de formulario', active() === 'screen-form', active());
-    check('sem historico ainda -> chip oculto', el('last-chip').hidden === true);
+    check('sem historico ainda -> chip oculto', el('chips').hidden === true && el('chips').children.length === 0);
     fill('2', '10', '25kg', '7', 'ultima serie facil');
     el('save-entry').click();
     check('volta para a sessao', active() === 'screen-session', active());
@@ -322,18 +322,20 @@ Promise.resolve()
     check('lista mostra o ultimo valor', btn.textContent.indexOf('2x10 @ 25kg') !== -1, btn.textContent);
     btn.click();
     console.log('\n8. Ultimo treino como referencia');
-    check('chip visivel', el('last-chip').hidden === false);
-    check('chip mostra o ultimo', el('last-chip').textContent.indexOf('2x10 @ 25kg') !== -1,
-      el('last-chip').textContent);
-    check('so um registro -> segundo chip oculto', el('prev-chip').hidden === true);
+    check('chip visivel', el('chips').hidden === false);
+    check('chip mostra o ultimo', el('chips').children[0].textContent.indexOf('2x10 @ 25kg') !== -1,
+      el('chips').textContent);
+    check('chip mostra a contagem', el('chips').children[0].textContent.indexOf('1x like this') !== -1,
+      el('chips').textContent);
+    check('so um registro -> uma caixa', el('chips').children.length === 1, el('chips').children.length);
     var rd = vm.runInContext('(function () { var bak = entries; entries = [' +
       '{id:"a",exercise:"X",sets:"3",reps:"8",weight:"20kg"},' +
       '{id:"b",exercise:"X",sets:"3",reps:"10",weight:"20kg"},' +
       '{id:"c",exercise:"Y",sets:"1",reps:"1"},' +
       '{id:"d",exercise:"X",sets:"3",reps:"10",weight:"20KG "},' +
       '{id:"e",exercise:"X",sets:"3",reps:"10",weight:"20kg"}];' +
-      'var r = recentDistinctFor("X").map(function (e) { return e.id; }).join(); entries = bak; return r; })()', sandbox);
-    check('dois chips pulam repeticoes iguais', rd === 'e,a', rd);
+      'var r = variantsFor("X").map(function (v) { return v.entry.id + ":" + v.count; }).join(); entries = bak; return r; })()', sandbox);
+    check('uma caixa por variante, com contagem', rd === 'e:3,a:1', rd);
     check('sets de hoje vazio', el('f-sets').value === '', el('f-sets').value);
     check('reps de hoje vazio', el('f-reps').value === '', el('f-reps').value);
     check('weight de hoje vazio', el('f-weight').value === '', el('f-weight').value);
@@ -344,7 +346,7 @@ Promise.resolve()
     check('foco em peso vazio pre-preenche kg', el('f-weight').value === 'kg', el('f-weight').value);
     el('f-weight').dispatch('blur');
     check('sair sem digitar apaga o kg', el('f-weight').value === '', el('f-weight').value);
-    el('last-chip').click();
+    el('chips').children[0].click();
     check('chip copia sets', el('f-sets').value === '2', el('f-sets').value);
     check('chip copia reps', el('f-reps').value === '10', el('f-reps').value);
     check('chip copia a observacao', el('f-notes').value === 'ultima serie facil', el('f-notes').value);

@@ -566,9 +566,20 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--accent); ou
   background: var(--accent-soft);
   color: var(--text);
 }
-.chips { display: flex; gap: 8px; align-items: stretch; }
-.chips:not(:has(.chip:not([hidden]))) { display: none; }
-.chips .chip { flex: 1 1 0; min-width: 0; align-self: stretch; overflow-wrap: anywhere; }
+.chips {
+  display: flex;
+  gap: 8px;
+  align-items: stretch;
+  overflow-x: auto;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+.chips[hidden] { display: none; }
+.chips::-webkit-scrollbar { display: none; }
+/* duas caixas exatas na largura; a terceira em diante fica fora, deslizando */
+.chips .chip { flex: 0 0 calc((100% - 8px) / 2); min-width: 0; align-self: stretch; overflow-wrap: anywhere; scroll-snap-align: start; }
+.chip .chip-count { color: var(--accent); font-weight: 600; }
 .chip small { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
 
 h2 { margin: 0; font-size: 20px; line-height: 1.25; }
