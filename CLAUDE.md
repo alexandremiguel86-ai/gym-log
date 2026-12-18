@@ -60,6 +60,10 @@ propósito, para o botão "Update Exercise List" ter efeito na próxima abertura
 
 ## Antes de commitar
 
-```bash
-node tools/smoke_test.js
+Node não está instalado nesta máquina (de propósito): use o motor JS do VS Code.
+
+```powershell
+$env:ELECTRON_RUN_AS_NODE = '1'; & "$env:LOCALAPPDATA\Programs\Microsoft VS Code\Code.exe" tools/smoke_test.js
 ```
+
+Sucesso = última linha `Todos os testes passaram.`
